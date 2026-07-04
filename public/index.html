@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manufacturing Lead Finder</title>
+  <!-- Modern Inter & Outfit Typography from Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons for premium visual additions -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Top Decorative Background Blobs -->
+  <div class="bg-blob blob-1"></div>
+  <div class="bg-blob blob-2"></div>
+
+  <main class="app-container">
+    <header class="app-header">
+      <div class="brand">
+        <div class="logo-box">
+          <i data-lucide="factory" class="logo-icon"></i>
+        </div>
+        <div class="brand-text">
+          <h1>Manufacturing <span>Lead Finder</span></h1>
+          <p>Scrape, clean, and classify local manufacturing companies instantly</p>
+        </div>
+      </div>
+      <div class="status-badge" id="apiKeyStatus">
+        <span class="dot green"></span> Connected to Google Maps
+      </div>
+    </header>
+
+    <!-- Search Control Dashboard -->
+    <section class="glass-card controls-card">
+      <form id="searchForm" class="controls-form">
+        <div class="input-group search-input-group">
+          <label for="areaInput">
+            <i data-lucide="map-pin" class="input-icon"></i> Target Area
+          </label>
+          <input type="text" id="areaInput" placeholder="e.g. Bhosari MIDC Pune, Bhosari Industrial Area" required>
+        </div>
+
+        <div class="inputs-row">
+          <div class="input-group results-input-group">
+            <label for="maxResultsInput">
+              <i data-lucide="list-ordered" class="input-icon"></i> Max Results
+            </label>
+            <input type="number" id="maxResultsInput" value="50" min="10" max="250" step="10" required>
+          </div>
+
+          <div class="input-group toggle-input-group">
+            <label class="toggle-label">
+              <i data-lucide="sparkles" class="input-icon"></i> AI Enrichment
+            </label>
+            <div class="toggle-container">
+              <span class="toggle-text">Classify & Categorize</span>
+              <label class="switch">
+                <input type="checkbox" id="openaiToggle">
+                <span class="slider round"></span>
+              </label>
+            </div>
+          </div>
+
+          <button type="submit" id="searchBtn" class="btn btn-primary">
+            <i data-lucide="search" class="btn-icon"></i> Search Area
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Pipeline Progress Section -->
+    <section id="progressSection" class="glass-card progress-card hidden">
+      <div class="progress-header">
+        <div class="progress-title-row">
+          <div class="spinner"></div>
+          <div>
+            <h3>Finding Manufacturing Companies...</h3>
+            <p id="currentStatusText">Initializing the search pipeline...</p>
+          </div>
+        </div>
+      </div>
+      <div class="pipeline-steps">
+        <div class="step" id="step-geocode">
+          <div class="step-icon"><i data-lucide="check"></i></div>
+          <span>Geocoding area coordinates</span>
+        </div>
+        <div class="step" id="step-queries">
+          <div class="step-icon"><i data-lucide="check"></i></div>
+          <span>Generating manufacturing search terms</span>
+        </div>
+        <div class="step" id="step-search">
+          <div class="step-icon"><i data-lucide="check"></i></div>
+          <span>Scraping Google Places matching terms</span>
+        </div>
+        <div class="step" id="step-details">
+          <div class="step-icon"><i data-lucide="check"></i></div>
+          <span>Fetching rich details (phone & websites)</span>
+        </div>
+        <div class="step" id="step-enrich">
+          <div class="step-icon"><i data-lucide="check"></i></div>
+          <span>Enriching with OpenAI (optional)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Error Display Box -->
+    <div id="errorAlert" class="alert-box error-alert hidden">
+      <i data-lucide="alert-triangle" class="alert-icon"></i>
+      <div class="alert-content">
+        <h4 class="alert-title">Search Failed</h4>
+        <p id="errorMessage" class="alert-text">An error occurred during search. Please check your config.</p>
+      </div>
+    </div>
+
+    <!-- Results Panel -->
+    <section id="resultsSection" class="results-section hidden">
+      <div class="results-toolbar">
+        <div class="toolbar-info">
+          <h2 id="resultsHeading">Search Results</h2>
+          <p id="resultsSubheading">Showing 0 companies in Bhosari MIDC Pune</p>
+        </div>
+        <button id="exportCsvBtn" class="btn btn-secondary">
+          <i data-lucide="download" class="btn-icon"></i> Export CSV
+        </button>
+      </div>
+
+      <div class="results-wrapper glass-card">
+        <div class="table-container">
+          <table id="leadsTable">
+            <thead>
+              <tr>
+                <th>Company Name</th>
+                <th>Address</th>
+                <th>Phone Number</th>
+                <th>Website</th>
+                <th>Maps Link</th>
+                <th>Type Badge</th>
+                <th class="ai-col">Industry (AI)</th>
+                <th class="ai-col">Confidence (AI)</th>
+              </tr>
+            </thead>
+            <tbody id="leadsTableBody">
+              <!-- Dynamically populated rows go here -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Initial state placeholder when table is empty -->
+    <section id="emptyState" class="empty-state">
+      <div class="empty-illustration">
+        <i data-lucide="globe-2" class="empty-icon animate-pulse"></i>
+      </div>
+      <h2>No Active Search</h2>
+      <p>Enter an industrial hub or township name above to extract lead data from Google Maps.</p>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>Manufacturing Lead Finder &copy; 2026. Made with Google Maps & OpenAI APIs.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
