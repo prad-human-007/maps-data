@@ -116,13 +116,16 @@ app.post('/api/search', async (req, res) => {
     console.log('[Step F] Normalizing places data...');
     let normalizedCompanies = normalizeBulkPlaces(finalDetailedPlaces, queryMap);
 
-    // Step G: Optional OpenAI enrichment
-    if (useOpenAI && process.env.OPENAI_API_KEY && process.env.OPENAI_API_KEY !== 'YOUR_OPENAI_API_KEY') {
-      console.log('[Step G] Starting OpenAI enrichment and classification...');
+    // Step G: Optional AI enrichment (OpenAI with Gemini fallback)
+    const hasOpenAi = process.env.OPENAI_API_KEY && process.env.OPENAI_API_KEY !== 'YOUR_OPENAI_API_KEY';
+    const hasGemini = process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY !== 'YOUR_GEMINI_API_KEY';
+
+    if (useOpenAI && (hasOpenAi || hasGemini)) {
+      console.log('[Step G] Starting AI enrichment and classification...');
       normalizedCompanies = await enrichBulkCompanies(normalizedCompanies);
-      console.log('[Step G] OpenAI enrichment completed.');
+      console.log('[Step G] AI enrichment completed.');
     } else if (useOpenAI) {
-      console.warn('[Step G] OpenAI enrichment requested, but OPENAI_API_KEY is not configured.');
+      console.warn('[Step G] AI enrichment requested, but neither OpenAI nor Gemini API keys are configured.');
     }
 
     // Step H: Save results temporarily to data/results.json
