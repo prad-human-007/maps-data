@@ -18,6 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const leadsTableBody = document.getElementById('leadsTableBody');
   const emptyState = document.getElementById('emptyState');
   const exportCsvBtn = document.getElementById('exportCsvBtn');
+  const copyCsvBtn = document.getElementById('copyCsvBtn');
 
   // Pipeline step elements
   const steps = {
@@ -90,6 +91,45 @@ document.addEventListener('DOMContentLoaded', () => {
   // Handle Export CSV
   exportCsvBtn.addEventListener('click', () => {
     window.location.href = '/api/export.csv';
+  });
+
+  // Handle Copy CSV to Clipboard
+  copyCsvBtn.addEventListener('click', async () => {
+    try {
+      copyCsvBtn.disabled = true;
+      const originalText = copyCsvBtn.innerHTML;
+      copyCsvBtn.innerHTML = '<i data-lucide="loader" class="btn-icon animate-spin"></i> Fetching...';
+      lucide.createIcons();
+
+      const response = await fetch('/api/export.csv');
+      if (!response.ok) {
+        throw new Error('No CSV data available to copy. Please run a search first.');
+      }
+      const csvText = await response.text();
+
+      await navigator.clipboard.writeText(csvText);
+
+      // Show copied confirmation
+      copyCsvBtn.innerHTML = '<i data-lucide="check" class="btn-icon"></i> Copied!';
+      copyCsvBtn.style.color = '#34d399'; // Success green text
+      copyCsvBtn.style.borderColor = 'rgba(16, 185, 129, 0.4)';
+      lucide.createIcons();
+
+      setTimeout(() => {
+        copyCsvBtn.innerHTML = originalText;
+        copyCsvBtn.disabled = false;
+        copyCsvBtn.style.color = '';
+        copyCsvBtn.style.borderColor = '';
+        lucide.createIcons();
+      }, 2000);
+
+    } catch (err) {
+      console.error(err);
+      alert(err.message || 'Failed to copy CSV data to clipboard.');
+      copyCsvBtn.disabled = false;
+      copyCsvBtn.innerHTML = '<i data-lucide="copy" class="btn-icon"></i> Copy CSV';
+      lucide.createIcons();
+    }
   });
 
   /**

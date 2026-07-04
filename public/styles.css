@@ -354,6 +354,9 @@ input:checked + .slider:before {
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
 
 /* Pipeline Steps Animation */
 .pipeline-steps {
@@ -496,6 +499,10 @@ input:checked + .slider:before {
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+.toolbar-actions {
+  display: flex;
+  gap: 0.75rem;
 }
 .toolbar-info h2 {
   font-family: var(--font-heading);
@@ -697,7 +704,12 @@ tr:hover td {
     align-items: flex-start;
     gap: 1rem;
   }
-  #exportCsvBtn {
+  .toolbar-actions {
     width: 100%;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .toolbar-actions button {
+    width: 100% !important;
   }
 }

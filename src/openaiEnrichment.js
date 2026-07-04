@@ -3,15 +3,23 @@ import pLimit from 'p-limit';
 
 const OPENAI_API_URL = 'https://api.openai.com/v1/chat/completions';
 
+// Flag to abort OpenAI requests if keys are invalid, out of balance, or down
+let hasEnrichmentFailed = false;
+
 /**
  * Call OpenAI Chat Completions API with Structured Outputs to classify and enrich a company.
  * @param {object} company - The normalized Company object.
  * @returns {Promise<object>} Enriched company object with AI fields filled.
  */
 export async function enrichCompany(company) {
+  if (hasEnrichmentFailed) {
+    return company;
+  }
+
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey || apiKey === 'YOUR_OPENAI_API_KEY') {
     console.warn('OpenAI API key not configured. Skipping enrichment.');
+    hasEnrichmentFailed = true;
     return company;
   }
 
@@ -91,7 +99,9 @@ Determine if this is a manufacturing company (a business that manufactures physi
       reason: result.reason
     };
   } catch (error) {
-    console.error(`Error enriching company "${company.name}" with OpenAI:`, error.response?.data || error.message);
+    console.error(`Error/quota limit encountered for company "${company.name}" with OpenAI:`, error.response?.data || error.message);
+    console.warn('OpenAI error occurred. Skipping OpenAI enrichment for the remaining items in this batch.');
+    hasEnrichmentFailed = true;
     // Return company unchanged on error
     return company;
   }
@@ -103,6 +113,8 @@ Determine if this is a manufacturing company (a business that manufactures physi
  * @returns {Promise<object[]>} List of enriched Company objects.
  */
 export async function enrichBulkCompanies(companies) {
+  hasEnrichmentFailed = false; // Reset flag for new search batch
+
   // Use p-limit to run 2 OpenAI completions concurrently
   const limit = pLimit(2);
   const enrichmentPromises = companies.map(company => 
